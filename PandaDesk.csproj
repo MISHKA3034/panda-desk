@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>panda.ico</ApplicationIcon>
+    <AssemblyTitle>Панда за столом</AssemblyTitle>
+    <Product>Панда за столом</Product>
+    <Description>Анимированный виджет клавиатуры и мыши для рабочего стола</Description>
+    <RootNamespace>PandaDesk</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\Yorkie.png" LogicalName="PandaDesk.Assets.Yorkie.png" />
+    <EmbeddedResource Include="Assets\SnowLeopard.png" LogicalName="PandaDesk.Assets.SnowLeopard.png" />
+    <EmbeddedResource Include="Assets\PhotoPortrait.png" LogicalName="PandaDesk.Assets.PhotoPortrait.png" />
+    <EmbeddedResource Include="Assets\*Turns.png" LogicalName="PandaDesk.Assets.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
