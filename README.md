@@ -46,6 +46,15 @@
 
 Пять ракурсов для каждого фотореалистичного персонажа подготовлены встроенным ImageGen. Атласы `Assets/SnowLeopardTurns.png`, `Assets/PhotoPortraitTurns.png` и `Assets/YorkieTurns.png` встроены в EXE.
 
+Чиби в оранжевом капюшоне восстановлен по трём крупным кадрам из видео. Один исходный ракурс и пять поворотов головы упакованы в `Assets/HoodedChibiTurns.png`.
+
+<details>
+<summary>Промпт для чиби из видео</summary>
+
+> Use case: identity-preserve. The attached images are three frames of the SAME 2D character in a user-provided video. Use only the orange-hood anime sprite visible behind the desk as the edit target. Reconstruct that particular flat anime cutout with high fidelity for a desktop widget. Copy the specific broad bright tomato-orange hamster hood that drapes down at both sides, small nearly round ear bumps that barely protrude, cream ear center and single cream highlight dot, tiny brown animal crest on the front, very pale face and pale golden pointed fringe with long central bangs, huge dark burgundy-brown round-bottom eyes with heavy near-horizontal black upper lids and small warm eye highlights, powder-pink cheek patches, and tiny open muted-red mouth low on the face. Match the calm slightly sleepy proportions and expression in the frames exactly. Restore crisp flat 2D cel colors and thin facial lines, with the same restrained shading, removing only the oblique camera angle, low-resolution screen blur and red background tint. This should look like the same anime sprite, not a realistic person, 3D rendering, modernized chibi or a redesigned costume. Create a wide image with genuine transparent RGBA alpha, as an exact regular grid of 3 equal columns and 2 equal rows, with large clear transparent gutters and exactly six isolated, complete HEAD AND HOOD ONLY sprites. Same scale, head size, color, identity and cropping in each cell. Top row left to right: (1) face turned toward the left edge of the image 36 degrees, looking slightly down, (2) turned left 18 degrees looking slightly down, (3) straight forward looking down. Bottom row left to right: (4) turned right 18 degrees looking slightly down, (5) turned right 36 degrees looking slightly down, (6) the exact reference idle face, straighter and looking ahead, neutral mouth and gaze as in the supplied frames. Foreshorten the far cheek and eye for each turn so they feel like consistent 2D animation frames. Draw the tiny bit of lower cheeks hidden by the desk with the minimum necessary, keeping the low face placement and open mouth. Show the whole top and both sides of the orange hood in all six, with matching bottom cutoffs. Remove the entire desk, arms, everything around the character, keyboard, mouse, monitor and galaxy. No floor, props, words, grid lines, border, checkerboard or shadow. The only visible pixels should be the six head cutouts on fully transparent background.
+
+</details>
+
 <details>
 <summary>Промпт для ракурсов снежного барса</summary>
 

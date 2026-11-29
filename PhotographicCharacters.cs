@@ -36,7 +36,7 @@ internal sealed partial class PandaScene
         Int32Rect armSample, (Point Mouse, Point Keyboard) shoulders, string outline, double mousePawAngle,
         string? wristColor = null)
     {
-        BitmapSource sheet = LoadPhotoSheet(assetName);
+        BitmapSource sheet = LoadSpriteSheet(assetName);
         var body = Frozen(new CroppedBitmap(sheet, portrait.Crop));
         var paw = Frozen(new CroppedBitmap(sheet, hand.Crop));
         var sleeveSample = Frozen(new CroppedBitmap(sheet, armSample));
@@ -48,7 +48,7 @@ internal sealed partial class PandaScene
             Viewport = new Rect(0, 0, 33, 36),
         });
         Brush wrist = wristColor == null ? sleeve : Solid(wristColor);
-        DrawingGroup[] turns = LoadPhotoTurns(assetName, portrait.Destination);
+        DrawingGroup[] turns = LoadSpriteFrames(assetName + "Turns", portrait.Destination, 5);
 
         return new CharacterArt(
             dc => dc.DrawImage(body, portrait.Destination),
@@ -56,30 +56,30 @@ internal sealed partial class PandaScene
             dc => dc.DrawImage(paw, hand.Destination),
             armOutline: Solid(outline), mousePawAngle: mousePawAngle,
             mouseShoulder: shoulders.Mouse, keyboardShoulder: shoulders.Keyboard,
-            photoTurns: turns);
+            spriteTurns: turns);
     }
 
-    private static BitmapSource LoadPhotoSheet(string assetName)
+    private static BitmapSource LoadSpriteSheet(string assetName)
     {
         using var stream = typeof(PandaScene).Assembly.GetManifestResourceStream($"PandaDesk.Assets.{assetName}.png")
             ?? throw new InvalidOperationException($"The embedded artwork for {assetName} is missing.");
         return Frozen(BitmapFrame.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad));
     }
 
-    private static DrawingGroup[] LoadPhotoTurns(string assetName, Rect neutralBounds)
+    private static DrawingGroup[] LoadSpriteFrames(string assetName, Rect neutralBounds, int frameCount)
     {
-        BitmapSource sheet = LoadPhotoSheet(assetName + "Turns");
+        BitmapSource sheet = LoadSpriteSheet(assetName);
         var alpha = new FormatConvertedBitmap(sheet, PixelFormats.Bgra32, null, 0);
         int cellWidth = sheet.PixelWidth / 3;
         int cellHeight = sheet.PixelHeight / 2;
         int stride = cellWidth * 4;
         byte[] pixels = new byte[stride * cellHeight];
-        var poses = new DrawingGroup[5];
+        var poses = new DrawingGroup[frameCount];
         for (int pose = 0; pose < poses.Length; pose++)
         {
             var cell = new Int32Rect(pose % 3 * cellWidth, pose / 3 * cellHeight, cellWidth, cellHeight);
             alpha.CopyPixels(cell, pixels, stride, 0);
-            Int32Rect crop = PhotoBounds(cell, pixels, stride);
+            Int32Rect crop = SpriteBounds(cell, pixels, stride);
             var image = Frozen(new CroppedBitmap(sheet, crop));
             double width = neutralBounds.Height * crop.Width / crop.Height;
             var placement = new Rect(neutralBounds.X + (neutralBounds.Width - width) / 2,
@@ -89,7 +89,7 @@ internal sealed partial class PandaScene
         return poses;
     }
 
-    private static Int32Rect PhotoBounds(Int32Rect cell, byte[] pixels, int stride)
+    private static Int32Rect SpriteBounds(Int32Rect cell, byte[] pixels, int stride)
     {
         int left = cell.Width;
         int top = cell.Height;
@@ -109,7 +109,7 @@ internal sealed partial class PandaScene
             }
         }
         if (right < left || bottom < top)
-            throw new InvalidOperationException("A photographic head pose is missing.");
+            throw new InvalidOperationException("A head pose is missing from its sprite sheet.");
 
         const int margin = 5;
         left = Math.Max(0, left - margin);
@@ -119,15 +119,15 @@ internal sealed partial class PandaScene
         return new Int32Rect(cell.X + left, cell.Y + top, right - left + 1, bottom - top + 1);
     }
 
-    private void DrawPhotoTurn(DrawingContext dc, DrawingGroup neutral, DrawingGroup[] turns, double now)
+    private void DrawSpriteTurn(DrawingContext dc, DrawingGroup neutral, DrawingGroup[] turns, double now)
     {
-        double t = Limits.Clamp((now - photoPoseChanged) / 0.055, 0, 1);
+        double t = Limits.Clamp((now - spritePoseChanged) / 0.055, 0, 1);
         double blend = t * t * (3 - 2 * t);
-        DrawPhotoPose(dc, neutral, turns, previousPhotoPose, 1 - blend);
-        DrawPhotoPose(dc, neutral, turns, photoPose, blend);
+        DrawSpritePose(dc, neutral, turns, previousSpritePose, 1 - blend);
+        DrawSpritePose(dc, neutral, turns, spritePose, blend);
     }
 
-    private void DrawPhotoPose(DrawingContext dc, DrawingGroup neutral, DrawingGroup[] turns, int pose, double opacity)
+    private void DrawSpritePose(DrawingContext dc, DrawingGroup neutral, DrawingGroup[] turns, int pose, double opacity)
     {
         if (opacity < 0.002)
             return;

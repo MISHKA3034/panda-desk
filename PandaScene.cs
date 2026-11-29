@@ -73,9 +73,9 @@ internal sealed partial class PandaScene : FrameworkElement
     private double mouseAttentionUntil;
     private double headYaw;
     private double headDip;
-    private int photoPose = -1;
-    private int previousPhotoPose = -1;
-    private double photoPoseChanged;
+    private int spritePose = -1;
+    private int previousSpritePose = -1;
+    private double spritePoseChanged;
     private CharacterArt character;
 
     public PandaScene(InputMonitor input, WidgetCharacter initialCharacter)
@@ -86,8 +86,7 @@ internal sealed partial class PandaScene : FrameworkElement
         {
             [WidgetCharacter.RedPanda] = new(DrawPandaBody, DrawPandaFace, Ginger, Russet, Cream, Solid("#B07D76"),
                 drawHead: DrawPandaHead, drawCollar: DrawPandaCollar),
-            [WidgetCharacter.HoodedChibi] = new(DrawHoodedChibiBody, DrawHoodedChibiFace,
-                Solid("#F59A55"), Solid("#DD623D"), Solid("#FFDED1"), Solid("#C77E73"), drawHead: DrawHoodedChibiHead),
+            [WidgetCharacter.HoodedChibi] = CreateHoodedChibiArt(),
             [WidgetCharacter.PhotoPortrait] = CreatePortraitArt(),
             [WidgetCharacter.SnowLeopard] = CreateSnowLeopardArt(),
             [WidgetCharacter.Yorkie] = CreateYorkieArt(),
@@ -164,12 +163,12 @@ internal sealed partial class PandaScene : FrameworkElement
         double turnEase = 1 - Math.Exp(-(gaze.HasValue ? 19 : 12) * dt);
         headYaw += (yawTarget - headYaw) * turnEase;
         headDip += (dipTarget - headDip) * turnEase;
-        int nextPose = headDip < (photoPose == -1 ? 0.34 : 0.27) ? -1 : (int)Math.Round((headYaw + 1) * 2);
-        if (nextPose != photoPose)
+        int nextPose = headDip < (spritePose == -1 ? 0.34 : 0.27) ? -1 : (int)Math.Round((headYaw + 1) * 2);
+        if (nextPose != spritePose)
         {
-            previousPhotoPose = photoPose;
-            photoPose = nextPose;
-            photoPoseChanged = now;
+            previousSpritePose = spritePose;
+            spritePose = nextPose;
+            spritePoseChanged = now;
         }
 
         if (now >= nextBlink)
@@ -241,9 +240,9 @@ internal sealed partial class PandaScene : FrameworkElement
 
     private void DrawCharacter(DrawingContext dc, double now)
     {
-        if (character.PhotoTurns is { } photoTurns)
+        if (character.SpriteTurns is { } spriteTurns)
         {
-            DrawPhotoTurn(dc, character.Body, photoTurns, now);
+            DrawSpriteTurn(dc, character.Body, spriteTurns, now);
             return;
         }
 
@@ -430,10 +429,10 @@ internal sealed partial class PandaScene : FrameworkElement
         Point firstBend = start + (left ? new Vector(-30, 5) : new Vector(18, 3));
         Point secondBend = wrist + (left ? new Vector(24, -20) : new Vector(3, -26));
         Geometry arm = Curve(start, firstBend, secondBend, wrist);
-        dc.DrawGeometry(null, Stroke(art.ArmOutline, left ? 20 : 22), arm);
-        dc.DrawGeometry(null, Stroke(left ? art.MouseSleeve : art.KeyboardSleeve, left ? 14.5 : 16), arm);
+        dc.DrawGeometry(null, Stroke(art.ArmOutline, (left ? 20 : 22) * art.ArmWidthScale), arm);
+        dc.DrawGeometry(null, Stroke(left ? art.MouseSleeve : art.KeyboardSleeve, (left ? 14.5 : 16) * art.ArmWidthScale), arm);
         Point elbow = wrist + (left ? new Vector(15, -10) : new Vector(2, -16));
-        dc.DrawGeometry(null, Stroke(art.Hand, left ? 11 : 13),
+        dc.DrawGeometry(null, Stroke(art.Hand, (left ? 11 : 13) * art.ArmWidthScale),
             Curve(elbow, elbow + new Vector(-4, 4), wrist, wrist));
         if (art.Paw != null)
         {
@@ -466,7 +465,7 @@ internal sealed partial class PandaScene : FrameworkElement
         public DrawingGroup Body { get; }
         public DrawingGroup? Head { get; }
         public DrawingGroup? Collar { get; }
-        public DrawingGroup[]? PhotoTurns { get; }
+        public DrawingGroup[]? SpriteTurns { get; }
         public Action<DrawingContext, double, double, double>? DrawFace { get; }
         public Brush MouseSleeve { get; }
         public Brush KeyboardSleeve { get; }
@@ -477,17 +476,18 @@ internal sealed partial class PandaScene : FrameworkElement
         public double MousePawAngle { get; }
         public Point MouseShoulder { get; }
         public Point KeyboardShoulder { get; }
+        public double ArmWidthScale { get; }
 
         public CharacterArt(Action<DrawingContext> drawBody, Action<DrawingContext, double, double, double>? drawFace,
             Brush mouseSleeve, Brush keyboardSleeve, Brush hand, Brush fingers, Action<DrawingContext>? drawPaw = null,
             Brush? armOutline = null, double mousePawAngle = -46, Point? mouseShoulder = null, Point? keyboardShoulder = null,
             Action<DrawingContext>? drawHead = null, Action<DrawingContext>? drawCollar = null,
-            DrawingGroup[]? photoTurns = null)
+            DrawingGroup[]? spriteTurns = null, double armWidthScale = 1)
         {
             Body = Layer(drawBody);
             Head = drawHead == null ? null : Layer(drawHead);
             Collar = drawCollar == null ? null : Layer(drawCollar);
-            PhotoTurns = photoTurns;
+            SpriteTurns = spriteTurns;
             DrawFace = drawFace;
             MouseSleeve = mouseSleeve;
             KeyboardSleeve = keyboardSleeve;
@@ -498,6 +498,7 @@ internal sealed partial class PandaScene : FrameworkElement
             MousePawAngle = mousePawAngle;
             MouseShoulder = mouseShoulder ?? new Point(244, 210);
             KeyboardShoulder = keyboardShoulder ?? new Point(390, 207);
+            ArmWidthScale = armWidthScale;
         }
     }
 
